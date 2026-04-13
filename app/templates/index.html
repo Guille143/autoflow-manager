@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFlow Manager</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">A</div>
+                <div>
+                    <h2>AutoFlow</h2>
+                    <p>Automation Ops</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item active">
+                    <span class="nav-icon">▣</span>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">⟳</span>
+                    <span>Requests</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">⚙</span>
+                    <span>Automations</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">⚠</span>
+                    <span>Logs</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <small>Internal Automation Panel</small>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div>
+                    <span class="eyebrow">Automation Dashboard</span>
+                    <h1>AutoFlow Manager</h1>
+                    <p>Gestión visual de solicitudes de automatización, seguimiento y estados operativos.</p>
+                </div>
+
+                <div class="topbar-actions">
+                    <button class="theme-btn" id="theme-toggle" type="button">🌙 Modo oscuro</button>
+                    <button class="secondary-btn" type="button" onclick="loadRequests()">Actualizar</button>
+                </div>
+            </header>
+
+            <main class="dashboard-grid">
+                <section class="panel panel-form">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Nueva solicitud</h2>
+                            <p>Creá un nuevo requerimiento para el pipeline de automatización.</p>
+                        </div>
+                    </div>
+
+                    <form id="request-form" class="request-form">
+                        <div class="form-group">
+                            <label for="titulo">Título</label>
+                            <input type="text" id="titulo" placeholder="Ej: Validación de clientes" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="descripcion">Descripción</label>
+                            <textarea id="descripcion" placeholder="Describí brevemente la solicitud" required></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="tipo">Tipo</label>
+                                <select id="tipo" required>
+                                    <option value="">Seleccionar tipo</option>
+                                    <option value="csv">CSV</option>
+                                    <option value="api">API</option>
+                                    <option value="reporte">Reporte</option>
+                                    <option value="validacion">Validación</option>
+                                    <option value="notificacion">Notificación</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="prioridad">Prioridad</label>
+                                <select id="prioridad" required>
+                                    <option value="">Seleccionar prioridad</option>
+                                    <option value="baja">Baja</option>
+                                    <option value="media">Media</option>
+                                    <option value="alta">Alta</option>
+                                    <option value="critica">Crítica</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="primary-btn">Crear solicitud</button>
+                    </form>
+                </section>
+
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-title">Total</span>
+                            <span class="stat-icon">◫</span>
+                        </div>
+                        <strong id="stat-total">0</strong>
+                        <small>Solicitudes registradas</small>
+                    </div>
+
+                    <div class="stat-card stat-warn">
+                        <div class="stat-top">
+                            <span class="stat-title">Pendientes</span>
+                            <span class="stat-icon">◔</span>
+                        </div>
+                        <strong id="stat-pendiente">0</strong>
+                        <small>Esperando acción</small>
+                    </div>
+
+                    <div class="stat-card stat-info">
+                        <div class="stat-top">
+                            <span class="stat-title">En ejecución</span>
+                            <span class="stat-icon">↻</span>
+                        </div>
+                        <strong id="stat-en_ejecucion">0</strong>
+                        <small>Procesos activos</small>
+                    </div>
+
+                    <div class="stat-card stat-success">
+                        <div class="stat-top">
+                            <span class="stat-title">Completadas</span>
+                            <span class="stat-icon">✓</span>
+                        </div>
+                        <strong id="stat-completada">0</strong>
+                        <small>Finalizadas correctamente</small>
+                    </div>
+
+                    <div class="stat-card stat-danger">
+                        <div class="stat-top">
+                            <span class="stat-title">Errores</span>
+                            <span class="stat-icon">!</span>
+                        </div>
+                        <strong id="stat-error">0</strong>
+                        <small>Requieren revisión</small>
+                    </div>
+                </section>
+
+                <section class="panel panel-table">
+                    <div class="panel-header panel-header-table">
+                        <div>
+                            <h2>Solicitudes</h2>
+                            <p>Vista general y actualización de estado en tiempo real.</p>
+                        </div>
+
+                        <div class="filter-box">
+                            <label for="status-filter">Filtrar por estado</label>
+                            <select id="status-filter" onchange="loadRequests()">
+                                <option value="todos">Todos</option>
+                                <option value="pendiente">Pendiente</option>
+                                <option value="en_ejecucion">En ejecución</option>
+                                <option value="completada">Completada</option>
+                                <option value="error">Error</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Solicitud</th>
+                                    <th>Tipo</th>
+                                    <th>Prioridad</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
